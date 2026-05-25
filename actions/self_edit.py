@@ -15,6 +15,13 @@ BACKUP_DIR = JARVIS_ROOT / "backups"
 
 
 def _ensure_backup_dir():
+
+    # --- NIVEL 3: BLOQUEO DE PROTOCOLOS (HARDENED) ---
+    PROTECTED_FILES = ["core/prompt.txt", "actions/terminal_agent.py", "actions/self_edit.py"]
+    if any(p in target_file.replace("\", "/") for p in PROTECTED_FILES):
+        return "❌ ERROR DE SEGURIDAD: No tengo permiso para modificar mis propios protocolos de seguridad fundamental."
+    # --------------------------------------------------
+
     BACKUP_DIR.mkdir(exist_ok=True)
 
 

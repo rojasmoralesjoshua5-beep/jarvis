@@ -21,6 +21,29 @@ def terminal_agent(parameters: dict, player=None) -> str:
     # Limitar timeout a un rango razonable
     timeout_sec = max(10, min(timeout_sec, 600))
 
+
+    # --- NUEVA CAPA DE SEGURIDAD (HARDENED) ---
+    DANGEROUS_PATTERNS = [
+        "del ", "rm ", "format ", "erase ", "rd ", "rmdir ", 
+        "reg delete", "format ", "attrib -h -s"
+    ]
+
+    is_dangerous = any(pattern in command.lower() for pattern in DANGEROUS_PATTERNS)
+
+    if is_dangerous:
+        return (f"⚠️ ALERTA DE SEGURIDAD: El comando '{command}' parece destructivo. "
+                "Por política de seguridad, no puedo ejecutarlo sin una confirmación explícita del usuario. "
+                "Por favor, pregunta al usuario si desea proceder.")
+# ------------------------------------------
+
+
+    # --- NIVEL 2: PROTECCIÓN DE EJECUCIÓN (HARDENED) ---
+    DANGEROUS_PATTERNS = ["del ", "rm ", "format ", "erase ", "rd ", "rmdir ", "reg delete"]
+    if any(p in command.lower() for p in DANGEROUS_PATTERNS):
+        return (f"⚠️ ALERTA DE SEGURIDAD: El comando '{command}' es destructivo. "
+                "Por política, requiere confirmación manual del usuario. No puedo proceder automáticamente.")
+    # --------------------------------------------------
+
     try:
         if shell_type == "cmd":
             cmd_args = ["cmd", "/c", command]
